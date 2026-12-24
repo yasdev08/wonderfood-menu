@@ -113,6 +113,11 @@ export function ToppingModal({
             </h2>
             <span className="flex-shrink-0 rounded-full bg-primary/15 px-3 py-1 text-sm font-bold text-accent">
               {item.price} DA
+              {item.originalPrice && (
+                <span className="ml-1.5 text-xs font-medium text-muted-foreground line-through">
+                  {item.originalPrice} DA
+                </span>
+              )}
             </span>
           </div>
 

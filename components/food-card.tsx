@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import { MenuItem } from "@/lib/menu";
-import { Plus, Maximize2 } from "lucide-react";
+import { Plus, Maximize2, MessageCircle } from "lucide-react";
+import { SITE, whatsappLink } from "@/lib/site";
 // @ts-ignore — the installed Next.js package is missing its image type declarations.
 import Image from "next/image";
 
@@ -177,6 +178,13 @@ function FoodCardComponent({
     return () => observer.disconnect();
   }, []);
 
+  // Quick order: opens WhatsApp with this dish already written in the message
+  const quickOrderHref = whatsappLink(
+    `Bonjour ${SITE.shortName} 👋\nJe voudrais commander : ${quantity} × ${item.name} (${item.price} DA${
+      item.originalPrice ? `, promo au lieu de ${item.originalPrice} DA` : ""
+    }).`,
+  );
+
   const handleAddClick = () => {
     if (customizable && onCustomize) {
       // Open the toppings modal instead of adding directly
@@ -233,6 +241,11 @@ function FoodCardComponent({
           </div>
         )}
         <div className="absolute inset-0 bg-gradient-to-t from-background/40 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
+        {item.promoLabel && (
+          <span className="absolute top-2 left-2 z-10 rounded-full bg-accent px-2.5 py-1 text-[10px] sm:text-xs font-extrabold uppercase tracking-wide text-primary shadow-md">
+            Promo {item.promoLabel}
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
@@ -245,10 +258,27 @@ function FoodCardComponent({
               {item.category}
             </p>
           </div>
-          <span className="self-start rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-accent sm:px-3 sm:py-1 sm:text-sm whitespace-nowrap">
-            {item.price} DA
-          </span>
+          {item.originalPrice ? (
+            <div className="flex flex-col items-start xs:items-end gap-0.5 self-start">
+              <span className="rounded-full bg-accent px-2 py-0.5 text-xs font-bold text-primary sm:px-3 sm:py-1 sm:text-sm whitespace-nowrap">
+                {item.price} DA
+              </span>
+              <span className="text-[10px] sm:text-xs text-muted-foreground line-through whitespace-nowrap">
+                {item.originalPrice} DA
+              </span>
+            </div>
+          ) : (
+            <span className="self-start rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-accent sm:px-3 sm:py-1 sm:text-sm whitespace-nowrap">
+              {item.price} DA
+            </span>
+          )}
         </div>
+
+        {item.promoUntil && (
+          <p className="mb-1 text-[10px] sm:text-xs font-semibold text-accent">
+            Offre {item.promoUntil}
+          </p>
+        )}
 
         {item.description && (
           <p className="mb-3 text-xs text-muted-foreground line-clamp-2 sm:mb-4 sm:text-sm sm:line-clamp-3">
@@ -293,6 +323,19 @@ function FoodCardComponent({
             <span>{customizable ? "Personnaliser" : "Ajouter"}</span>
           </button>
         </div>
+
+        <a
+          href={quickOrderHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-2 flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-2 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-white shadow-sm transition-all hover:scale-[1.03] hover:bg-[#1ebe5b] active:scale-[0.97]"
+          aria-label={`Commander ${quantity} ${item.name} sur WhatsApp`}
+        >
+          <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+          <span className="whitespace-nowrap">
+            Commander<span className="hidden sm:inline"> sur WhatsApp</span>
+          </span>
+        </a>
 
         {isAdded && (
           <p className="mt-2 text-center text-[10px] font-semibold text-accent sm:text-xs">

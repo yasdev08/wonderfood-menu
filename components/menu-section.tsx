@@ -12,6 +12,8 @@ interface MenuSectionProps {
   onZoom: (item: MenuItem) => void;
   /** When true, cards in this section open the toppings modal */
   customizable?: boolean;
+  /** Per-item override, used by the Promos section that mixes categories */
+  isCustomizable?: (item: MenuItem) => boolean;
   onCustomize?: (item: MenuItem, quantity: number) => void;
 }
 
@@ -22,6 +24,7 @@ export function MenuSection({
   onAddToCart,
   onZoom,
   customizable = false,
+  isCustomizable,
   onCustomize,
 }: MenuSectionProps) {
   const heading = (label ?? category).toUpperCase();
@@ -39,7 +42,7 @@ export function MenuSection({
             item={item}
             onAddToCart={onAddToCart}
             onZoom={onZoom}
-            customizable={customizable}
+            customizable={isCustomizable ? isCustomizable(item) : customizable}
             onCustomize={onCustomize}
           />
         ))}

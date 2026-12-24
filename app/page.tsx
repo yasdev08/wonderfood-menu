@@ -11,6 +11,14 @@ import { Footer } from "@/components/footer";
 import { AnimatePresence } from "framer-motion";
 import { ImageModal } from "@/components/image-modal";
 import { ToppingModal } from "@/components/topping-modal";
+import { PromoBanner } from "@/components/promo-banner";
+import {
+  OFFERS,
+  PROMOS,
+  applyPromos,
+  isRunning,
+  todayInOran,
+} from "@/lib/promos";
 import {
   CATEGORY_LABELS,
   CUSTOMIZABLE_CATEGORIES,
@@ -26,6 +34,8 @@ import {
 
 // ─── Page Component ───────────────────────────────────────────────────────────
 
+const PROMO_SECTION = "Promos";
+
 export default function Home() {
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
@@ -38,10 +48,34 @@ export default function Home() {
   } | null>(null);
   const categoryRefs = useRef<{ [key: string]: HTMLDivElement | null }>({});
 
+  // ── Promotions ─────────────────────────────────────────────────────────────
+  // The date is read in the browser so dated promos start and stop on time,
+  // even though the page itself was built earlier.
+  const [today, setToday] = useState<string | null>(null);
+  useEffect(() => {
+    setToday(todayInOran());
+  }, []);
+
+  const menuItems = useMemo(
+    () => applyPromos(MENU_ITEMS, PROMOS, today),
+    [today],
+  );
+  const runningOffers = useMemo(
+    () => OFFERS.filter((offer) => isRunning(offer, today)),
+    [today],
+  );
+  const promoItems = useMemo(
+    () =>
+      menuItems.filter(
+        (item) => item.originalPrice && VISIBLE_CATEGORY_SET.has(item.category),
+      ),
+    [menuItems],
+  );
+
   // Only items from the 8 visible categories; respects search term
   const filteredItems = useMemo(() => {
     const term = searchTerm.toLowerCase();
-    return MENU_ITEMS.filter((item) => {
+    return menuItems.filter((item) => {
       if (!VISIBLE_CATEGORY_SET.has(item.category)) return false;
       if (!term) return true;
       return (
@@ -51,7 +85,7 @@ export default function Home() {
         item.category.toLowerCase().includes(term)
       );
     });
-  }, [searchTerm]);
+  }, [searchTerm, menuItems]);
 
   // Grouped in VISIBLE_CATEGORIES order (not insertion order of MENU_ITEMS)
   const groupedByCategory = useMemo(() => {
@@ -73,6 +107,17 @@ export default function Home() {
   const categories = useMemo(
     () => VISIBLE_CATEGORIES.filter((cat) => cat in groupedByCategory),
     [groupedByCategory],
+  );
+
+  // "Promos" comes first in the nav and the menu while a promo runs
+  const showPromoSection = !searchTerm && promoItems.length > 0;
+  const navCategories = useMemo(
+    () => (showPromoSection ? [PROMO_SECTION, ...categories] : categories),
+    [showPromoSection, categories],
+  );
+  const navLabels = useMemo(
+    () => ({ ...CATEGORY_LABELS, [PROMO_SECTION]: "🔥 Promos" }),
+    [],
   );
 
   // ── Cart handlers ──────────────────────────────────────────────────────────
@@ -207,7 +252,7 @@ export default function Home() {
     return () => {
       observedElements.forEach((el) => observer.unobserve(el));
     };
-  }, [groupedByCategory]);
+  }, [groupedByCategory, showPromoSection]);
 
   // ── Render ─────────────────────────────────────────────────────────────────
 
@@ -219,18 +264,48 @@ export default function Home() {
         onCartClick={handleCartClick}
       />
 
+      {!searchTerm && (
+        <PromoBanner
+          offers={runningOffers}
+          promoCount={promoItems.length}
+          onSeePromos={() => scrollToCategory(PROMO_SECTION)}
+        />
+      )}
+
       {!searchTerm && <Hero />}
 
       {!searchTerm && (
         <CategoryNav
-          categories={categories}
-          categoryLabels={CATEGORY_LABELS}
+          categories={navCategories}
+          categoryLabels={navLabels}
           activeCategory={activeCategory}
           onCategoryClick={scrollToCategory}
         />
       )}
 
       <div id="menu" className="max-w-7xl mx-auto px-4 py-12 sm:py-16">
+        {showPromoSection && (
+          <div
+            id={PROMO_SECTION}
+            ref={(el) => {
+              if (el) categoryRefs.current[PROMO_SECTION] = el;
+            }}
+            className="mb-16 scroll-mt-36"
+          >
+            <MenuSection
+              category={PROMO_SECTION}
+              label="🔥 Promos"
+              items={promoItems}
+              isCustomizable={(item) =>
+                CUSTOMIZABLE_CATEGORIES.has(item.category)
+              }
+              onAddToCart={handleAddToCart}
+              onCustomize={handleOpenCustomize}
+              onZoom={handleZoom}
+            />
+          </div>
+        )}
+
         {categories.map((category) => {
           const items = groupedByCategory[category];
           if (!items) return null;

@@ -113,7 +113,11 @@ export function CartDrawer({
       const unitPrice = getCartItemUnitPrice(cartItem);
       const lineTotal = unitPrice * quantity;
 
-      text += `${emoji} *${item.name}*\n`;
+      text += `${emoji} *${item.name}*`;
+      if (item.originalPrice) {
+        text += ` (PROMO ${item.price} DA au lieu de ${item.originalPrice} DA)`;
+      }
+      text += `\n`;
 
       if (toppings.length > 0) {
         toppings.forEach((t) => {

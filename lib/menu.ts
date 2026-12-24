@@ -7,6 +7,12 @@ export interface MenuItem {
   category: string;
   image?: string;
   description?: string;
+  /** Set by applyPromos (lib/promos.ts): the normal price while a promo runs */
+  originalPrice?: number;
+  /** Badge text while a promo runs, e.g. "-25 %" */
+  promoLabel?: string;
+  /** "jusqu'au 12 janv." while a dated promo runs */
+  promoUntil?: string;
 }
 
 export interface Topping {

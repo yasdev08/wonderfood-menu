@@ -38,3 +38,11 @@ export const SITE = {
   ],
   openingHours: { opens: "12:00", closes: "23:59" },
 } as const;
+
+/** WhatsApp number in wa.me format (digits only), taken from SITE.phone */
+export const WHATSAPP_NUMBER = SITE.phone.replace(/\D/g, "");
+
+/** wa.me link that opens a chat with the shop and a pre-filled message */
+export function whatsappLink(message: string): string {
+  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+}
