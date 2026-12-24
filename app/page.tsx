@@ -12,6 +12,9 @@ import { AnimatePresence } from "framer-motion";
 import { ImageModal } from "@/components/image-modal";
 import { ToppingModal } from "@/components/topping-modal";
 import { PromoBanner } from "@/components/promo-banner";
+import { WinterBanner } from "@/components/winter-banner";
+import { Snowfall } from "@/components/snowfall";
+import { isWinterOn } from "@/lib/season";
 import {
   OFFERS,
   PROMOS,
@@ -60,6 +63,7 @@ export default function Home() {
     () => applyPromos(MENU_ITEMS, PROMOS, today),
     [today],
   );
+  const winterOn = isWinterOn(today);
   const runningOffers = useMemo(
     () => OFFERS.filter((offer) => isRunning(offer, today)),
     [today],
@@ -272,7 +276,19 @@ export default function Home() {
         />
       )}
 
-      {!searchTerm && <Hero />}
+      {!searchTerm && winterOn && (
+        <WinterBanner available={categories} onGoTo={scrollToCategory} />
+      )}
+
+      {!searchTerm &&
+        (winterOn ? (
+          <div className="relative">
+            <Hero />
+            <Snowfall />
+          </div>
+        ) : (
+          <Hero />
+        ))}
 
       {!searchTerm && (
         <CategoryNav
