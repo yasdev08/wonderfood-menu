@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect, useMemo, useCallback } from "react";
 import { Header } from "@/components/header";
+import { FacadeBackground } from "@/components/facade-background";
 import { Hero } from "@/components/hero";
 import { CategoryNav } from "@/components/category-nav";
 import { MenuSection } from "@/components/menu-section";
@@ -262,24 +263,13 @@ export default function Home() {
   // ── Render ─────────────────────────────────────────────────────────────────
 
   return (
-    <main className="min-h-screen bg-background">
+    <main className="relative isolate min-h-screen bg-background">
+      <FacadeBackground />
       <Header
         onSearch={setSearchTerm}
         cartItemsCount={cartItemsCount}
         onCartClick={handleCartClick}
       />
-
-      {!searchTerm && (
-        <PromoBanner
-          offers={runningOffers}
-          promoCount={promoItems.length}
-          onSeePromos={() => scrollToCategory(PROMO_SECTION)}
-        />
-      )}
-
-      {!searchTerm && winterOn && (
-        <WinterBanner available={categories} onGoTo={scrollToCategory} />
-      )}
 
       {!searchTerm &&
         (winterOn ? (
@@ -291,6 +281,20 @@ export default function Home() {
           <Hero />
         ))}
 
+      <div className="bg-background/[0.88] pb-6 empty:hidden">
+        {!searchTerm && (
+          <PromoBanner
+            offers={runningOffers}
+            promoCount={promoItems.length}
+            onSeePromos={() => scrollToCategory(PROMO_SECTION)}
+          />
+        )}
+
+        {!searchTerm && winterOn && (
+          <WinterBanner available={categories} onGoTo={scrollToCategory} />
+        )}
+      </div>
+
       {!searchTerm && (
         <CategoryNav
           categories={navCategories}
@@ -300,61 +304,63 @@ export default function Home() {
         />
       )}
 
-      <div id="menu" className="max-w-7xl mx-auto px-4 py-12 sm:py-16">
-        {showPromoSection && (
-          <div
-            id={PROMO_SECTION}
-            ref={(el) => {
-              if (el) categoryRefs.current[PROMO_SECTION] = el;
-            }}
-            className="mb-16 scroll-mt-36"
-          >
-            <MenuSection
-              category={PROMO_SECTION}
-              label="🔥 Promos"
-              items={promoItems}
-              isCustomizable={(item) =>
-                CUSTOMIZABLE_CATEGORIES.has(item.category)
-              }
-              onAddToCart={handleAddToCart}
-              onCustomize={handleOpenCustomize}
-              onZoom={handleZoom}
-            />
-          </div>
-        )}
-
-        {categories.map((category) => {
-          const items = groupedByCategory[category];
-          if (!items) return null;
-          return (
+      <div className="bg-background/[0.88]">
+        <div id="menu" className="max-w-7xl mx-auto px-4 py-12 sm:py-16">
+          {showPromoSection && (
             <div
-              key={category}
-              id={category}
+              id={PROMO_SECTION}
               ref={(el) => {
-                if (el) categoryRefs.current[category] = el;
+                if (el) categoryRefs.current[PROMO_SECTION] = el;
               }}
               className="mb-16 scroll-mt-36"
             >
               <MenuSection
-                category={category}
-                label={CATEGORY_LABELS[category]}
-                items={items}
-                customizable={CUSTOMIZABLE_CATEGORIES.has(category)}
+                category={PROMO_SECTION}
+                label="🔥 Promos"
+                items={promoItems}
+                isCustomizable={(item) =>
+                  CUSTOMIZABLE_CATEGORIES.has(item.category)
+                }
                 onAddToCart={handleAddToCart}
                 onCustomize={handleOpenCustomize}
                 onZoom={handleZoom}
               />
             </div>
-          );
-        })}
+          )}
 
-        {filteredItems.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground text-lg">
-              Aucun élément ne correspond à votre recherche.
-            </p>
-          </div>
-        )}
+          {categories.map((category) => {
+            const items = groupedByCategory[category];
+            if (!items) return null;
+            return (
+              <div
+                key={category}
+                id={category}
+                ref={(el) => {
+                  if (el) categoryRefs.current[category] = el;
+                }}
+                className="mb-16 scroll-mt-36"
+              >
+                <MenuSection
+                  category={category}
+                  label={CATEGORY_LABELS[category]}
+                  items={items}
+                  customizable={CUSTOMIZABLE_CATEGORIES.has(category)}
+                  onAddToCart={handleAddToCart}
+                  onCustomize={handleOpenCustomize}
+                  onZoom={handleZoom}
+                />
+              </div>
+            );
+          })}
+
+          {filteredItems.length === 0 && (
+            <div className="text-center py-12">
+              <p className="text-muted-foreground text-lg">
+                Aucun élément ne correspond à votre recherche.
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       <Footer />
