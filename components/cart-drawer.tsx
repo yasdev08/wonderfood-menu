@@ -1,6 +1,7 @@
 "use client";
 
 import { CartItem, getCartItemUnitPrice } from "@/lib/menu";
+import { announceOrder } from "@/lib/install";
 import { X, Trash2, ShoppingCart, ArrowLeft } from "lucide-react";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -152,6 +153,7 @@ export function CartDrawer({
     const message = formatOrderMessage();
     const whatsappUrl = `https://wa.me/${RESTAURANT_WHATSAPP_NUMBER}?text=${message}`;
     window.open(whatsappUrl, "_blank");
+    announceOrder();
 
     onClear();
     onClose();

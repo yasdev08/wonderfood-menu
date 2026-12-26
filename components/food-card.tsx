@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { MenuItem } from "@/lib/menu";
 import { Plus, Maximize2, MessageCircle } from "lucide-react";
+import { announceOrder } from "@/lib/install";
 import { SITE, whatsappLink } from "@/lib/site";
 // @ts-ignore — the installed Next.js package is missing its image type declarations.
 import Image from "next/image";
@@ -326,6 +327,7 @@ function FoodCardComponent({
 
         <a
           href={quickOrderHref}
+          onClick={announceOrder}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-2 flex items-center justify-center gap-1.5 rounded-lg bg-[#25D366] px-2 py-1.5 sm:py-2 text-[10px] sm:text-xs font-bold text-white shadow-sm transition-all hover:scale-[1.03] hover:bg-[#1ebe5b] active:scale-[0.97]"

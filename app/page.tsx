@@ -8,6 +8,7 @@ import { MenuSection } from "@/components/menu-section";
 import { CartDrawer } from "@/components/cart-drawer";
 import { FloatingCartButton } from "@/components/floating-cart-button";
 import { Footer } from "@/components/footer";
+import { InstallBar } from "@/components/install-bar";
 import { AnimatePresence } from "framer-motion";
 import { ImageModal } from "@/components/image-modal";
 import { ToppingModal } from "@/components/topping-modal";
@@ -371,6 +372,15 @@ export default function Home() {
       <FloatingCartButton
         itemsCount={cartItemsCount}
         onClick={handleCartClick}
+      />
+
+      <InstallBar
+        busy={
+          isCartOpen ||
+          cartItemsCount > 0 ||
+          selectedItem !== null ||
+          customizingItem !== null
+        }
       />
 
       <AnimatePresence>

@@ -2,6 +2,7 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { ServiceWorkerRegister } from "@/components/service-worker-register";
+import { CAPTURE_INSTALL_SCRIPT } from "@/lib/install";
 import { SITE, SITE_URL } from "@/lib/site";
 import { getRestaurantJsonLd } from "@/lib/structured-data";
 import "./globals.css";
@@ -60,7 +61,8 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: SITE.shortName,
-    statusBarStyle: "black-translucent",
+    // Keeps the header below the clock once the menu is on an iPhone home screen.
+    statusBarStyle: "default",
   },
   openGraph: {
     title: SITE.title,
@@ -99,6 +101,7 @@ export default function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} bg-background`}
     >
       <body className="font-sans antialiased">
+        <script dangerouslySetInnerHTML={{ __html: CAPTURE_INSTALL_SCRIPT }} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
